@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>중계초등학교 우리 반 디벗 활용 약속</title>
+    <meta
+      name="description"
+      content="서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인」을 바탕으로 만든 초등학생 참여형 AI·에듀테크 활용 약속 웹앱입니다."
+    />
+    <meta property="og:title" content="중계초등학교 우리 반 디벗 활용 약속" />
+    <meta
+      property="og:description"
+      content="서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인」을 바탕으로 만든 초등학생 참여형 AI·에듀테크 활용 약속 웹앱입니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <main id="stage" aria-live="polite">
+        <button id="btn-sound-toggle" type="button" class="nb-btn nb-btn-sm sound-toggle-btn" aria-pressed="true">
+          🔊 소리 켜짐
+        </button>
+
+        <!-- 1. 시작 화면 -->
+        <section id="screen-start" class="screen is-active" aria-label="시작 화면">
+          <div class="start-notice-bar">
+            <p id="start-guideline-notice" class="start-notice-text"></p>
+          </div>
+
+          <div class="sky-scenery" aria-hidden="true">
+            <img class="bg-photo" src="assets/bg_roblox_fantasy.jpg" alt="" />
+          </div>
+
+          <div class="start-card">
+            <div class="start-school-row">
+              <div id="start-emblem-slot" class="emblem-wrap"></div>
+              <span id="start-school-name" class="school-name"></span>
+            </div>
+            <h1 id="start-title" class="pixel-title start-title"></h1>
+            <p id="start-subtitle" class="start-subtitle"></p>
+            <div class="start-preview-wrap">
+              <div class="start-preview-row" id="start-badge-preview" aria-label="핵심 가치 5개"></div>
+              <p id="start-badge-credit" class="badge-row-credit">배지 그림: 생성형 AI로 제작</p>
+            </div>
+            <div class="start-action-row">
+              <button id="btn-start" type="button" class="nb-btn nb-btn-primary nb-btn-lg">
+                모험 출발하기
+              </button>
+              <div class="start-sub-actions">
+                <button id="btn-open-comics" type="button" class="nb-btn nb-btn-sm nb-btn-white">
+                  만화 모아보기
+                </button>
+                <button id="btn-open-stickers" type="button" class="nb-btn nb-btn-sm nb-btn-white">
+                  스티커 인쇄
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p id="start-bg-credit" class="start-bg-credit">배경 그림: 생성형 AI로 제작</p>
+        </section>
+
+        <!-- 2. 마을 월드 맵 (허브 화면) -->
+        <section id="screen-map" class="screen" aria-label="마을 월드 맵">
+          <header class="map-hud">
+            <div class="hud-brand">
+              <div id="hud-emblem-slot" class="emblem-wrap emblem-wrap-sm"></div>
+              <span id="hud-title" class="pixel-title hud-title"></span>
+            </div>
+            <div id="hud-badges" class="hud-badges" aria-label="모은 배지 5칸"></div>
+            <div class="hud-actions">
+              <span id="hud-progress-text" class="hud-progress-text">0 / 5</span>
+              <button id="btn-open-cert" type="button" class="nb-btn nb-btn-accent" disabled>
+                서약서
+              </button>
+            </div>
+          </header>
+
+          <img class="bg-photo map-bg-photo" src="assets/bg_roblox_fantasy.jpg" alt="" aria-hidden="true" />
+          <div class="map-world" id="map-world">
+            <!-- 몬스터 / 배지 깃발 5개 구역 (JS로 생성) -->
+            <div id="map-zones" class="map-zones"></div>
+
+            <!-- 내 캐릭터 아바타 (로블록스 판타지 모험가) -->
+            <div id="map-player" class="map-player" aria-hidden="true">
+              <svg viewBox="0 0 72 88" width="60" height="74">
+                <defs>
+                  <linearGradient id="rbx-skin" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FFE680"/>
+                    <stop offset="100%" stop-color="#F6B93B"/>
+                  </linearGradient>
+                  <linearGradient id="rbx-torso" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2BCBFF"/>
+                    <stop offset="100%" stop-color="#0E74C9"/>
+                  </linearGradient>
+                  <linearGradient id="rbx-legs" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4ADE80"/>
+                    <stop offset="100%" stop-color="#16A34A"/>
+                  </linearGradient>
+                </defs>
+                <!-- 바닥 그림자 -->
+                <ellipse cx="36" cy="81" rx="22" ry="6" fill="#1E2B4D" opacity="0.32"/>
+                <!-- 블록 다리 (클래식 로블록스) -->
+                <rect x="21" y="57" width="13" height="23" rx="3" fill="url(#rbx-legs)" stroke="#1E2B4D" stroke-width="3"/>
+                <rect x="38" y="57" width="13" height="23" rx="3" fill="url(#rbx-legs)" stroke="#1E2B4D" stroke-width="3"/>
+                <rect x="23" y="59" width="4" height="10" rx="1.5" fill="#FFFFFF" opacity="0.3"/>
+                <rect x="40" y="59" width="4" height="10" rx="1.5" fill="#FFFFFF" opacity="0.3"/>
+                <!-- 붉은 판타지 망토 끝자락 -->
+                <path d="M18 39 L12 63 L60 63 L54 39 Z" fill="#FF595E" stroke="#1E2B4D" stroke-width="2.6" stroke-linejoin="round"/>
+                <!-- 블록 팔 -->
+                <rect x="7" y="34" width="12" height="24" rx="3.5" fill="url(#rbx-skin)" stroke="#1E2B4D" stroke-width="3"/>
+                <rect x="53" y="34" width="12" height="24" rx="3.5" fill="url(#rbx-skin)" stroke="#1E2B4D" stroke-width="3"/>
+                <!-- 블록 몸통 -->
+                <rect x="19" y="33" width="34" height="26" rx="4" fill="url(#rbx-torso)" stroke="#1E2B4D" stroke-width="3"/>
+                <!-- 상단 광택 -->
+                <rect x="22" y="36" width="14" height="5" rx="2" fill="#FFFFFF" opacity="0.45"/>
+                <!-- 황금 벨트/별 배지 -->
+                <rect x="19" y="51" width="34" height="5" fill="#FACC15" stroke="#1E2B4D" stroke-width="2"/>
+                <polygon points="36,38 38.5,43 44,43.5 39.8,47 41,52 36,49 31,52 32.2,47 28,43.5 33.5,43" fill="#FFF3B0" stroke="#1E2B4D" stroke-width="1.6" stroke-linejoin="round"/>
+                <!-- 클래식 원통 블록 머리 -->
+                <rect x="21" y="9" width="30" height="25" rx="7" fill="url(#rbx-skin)" stroke="#1E2B4D" stroke-width="3"/>
+                <rect x="24" y="12" width="10" height="4.5" rx="2" fill="#FFFFFF" opacity="0.55"/>
+                <!-- 클래식 로블록스 미소 -->
+                <ellipse cx="30" cy="20" rx="2.4" ry="3.2" fill="#1E2B4D"/>
+                <ellipse cx="42" cy="20" rx="2.4" ry="3.2" fill="#1E2B4D"/>
+                <path d="M29 26 Q36 31 43 26" fill="none" stroke="#1E2B4D" stroke-width="2.4" stroke-linecap="round"/>
+                <!-- 작은 황금 왕관 모자 -->
+                <polygon points="24,11 26,2 32,7 36,1 40,7 46,2 48,11" fill="#FFD93D" stroke="#1E2B4D" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="36" cy="7.5" r="2" fill="#2BCBFF"/>
+              </svg>
+            </div>
+
+            <!-- 하단 한 줄 안내 -->
+            <div class="map-guide-strip">
+              <p id="map-guide-text" class="map-guide-text">
+                몬스터를 눌러 약속을 지키고 배지 5개를 모두 모아 보세요!
+              </p>
+              <button id="btn-back-start" type="button" class="nb-btn nb-btn-sm nb-btn-white">
+                처음 화면
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 가치 학습 화면 (만화 → 설명 → 미션 → 약속) -->
+        <section id="screen-value" class="screen" aria-label="핵심 가치 학습 화면">
+          <img class="bg-photo bg-photo-soft" src="assets/bg_roblox_fantasy.jpg" alt="" aria-hidden="true" />
+          <header class="value-topbar">
+            <button id="btn-value-back-map" type="button" class="nb-btn nb-btn-white nb-btn-sm">
+              ← 맵으로
+            </button>
+            <div id="value-header-title" class="pixel-title value-header-title"></div>
+            <div id="value-step-track" class="value-step-track" aria-label="진행 단계"></div>
+          </header>
+
+          <div class="value-stage-card" id="value-stage-card">
+            <div id="value-body" class="value-body"></div>
+            <div class="value-footer">
+              <button id="btn-value-prev" type="button" class="nb-btn nb-btn-white">
+                이전
+              </button>
+              <span id="value-footer-hint" class="value-footer-hint"></span>
+              <button id="btn-value-next" type="button" class="nb-btn nb-btn-primary">
+                다음
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 배지 획득 연출 화면 (몬스터 격퇴 + 색종이 폭죽 + 배지 도장) -->
+        <section id="screen-badge" class="screen" aria-label="배지 획득 화면">
+          <img class="bg-photo bg-photo-soft" src="assets/bg_roblox_fantasy.jpg" alt="" aria-hidden="true" />
+          <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+          <div class="badge-celebration-card">
+            <div id="celebration-monster-wrap" class="celebration-monster-wrap" aria-hidden="true"></div>
+            <div id="celebration-stamp" class="celebration-stamp">
+              <div id="celebration-badge-slot" class="badge-slot badge-slot-xl is-earned"></div>
+              <p id="celebration-badge-credit" class="badge-row-credit">배지 그림: 생성형 AI로 제작</p>
+              <span class="stamp-ribbon">배지 획득!</span>
+            </div>
+            <h2 id="celebration-title" class="pixel-title celebration-title"></h2>
+            <p id="celebration-desc" class="celebration-desc"></p>
+            <div class="celebration-actions">
+              <button id="btn-celeb-map" type="button" class="nb-btn nb-btn-white nb-btn-lg">
+                맵으로 돌아가기
+              </button>
+              <button id="btn-celeb-cert" type="button" class="nb-btn nb-btn-primary nb-btn-lg" hidden>
+                디벗 활용 서약서 쓰기 →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. 최종 서약서: 디벗 활용 서약서 -->
+        <section id="screen-certificate" class="screen" aria-label="디벗 활용 서약서">
+          <img class="bg-photo bg-photo-soft" src="assets/bg_roblox_fantasy.jpg" alt="" aria-hidden="true" />
+          <div class="cert-card" id="cert-card">
+            <header class="cert-header">
+              <div class="cert-header-left">
+                <div id="cert-emblem-slot" class="emblem-wrap emblem-wrap-cert"></div>
+                <div>
+                  <p id="cert-school-name" class="cert-school-name"></p>
+                  <h2 id="cert-title" class="pixel-title cert-title"></h2>
+                </div>
+              </div>
+              <div class="cert-header-right">
+                <p id="cert-date" class="cert-date"></p>
+                <div id="cert-badges" class="cert-badges" aria-label="모은 배지 5개"></div>
+                <p id="cert-badge-credit" class="badge-row-credit">배지 그림: 생성형 AI로 제작</p>
+              </div>
+            </header>
+
+            <div id="cert-promises-grid" class="cert-promises-grid" aria-label="핵심 가치별 약속 15개"></div>
+
+            <footer class="cert-sign-row">
+              <div class="cert-pledge-box">
+                <p id="cert-pledge-text" class="cert-pledge-text"></p>
+              </div>
+              <div class="cert-input-box">
+                <label for="cert-name-input" id="cert-name-label" class="cert-field-label">이름</label>
+                <input
+                  id="cert-name-input"
+                  type="text"
+                  maxlength="20"
+                  autocomplete="off"
+                  placeholder="이름 입력"
+                  class="cert-name-input"
+                />
+              </div>
+              <div class="cert-sign-box">
+                <div class="cert-sign-label-row">
+                  <span id="cert-sign-label" class="cert-field-label">서명</span>
+                  <button id="btn-clear-sign" type="button" class="nb-btn-mini">지우기</button>
+                </div>
+                <div class="sign-canvas-wrap">
+                  <canvas id="sign-canvas" width="280" height="82" aria-label="서명 칸"></canvas>
+                  <span id="sign-hint" class="sign-hint">마우스나 손가락으로 서명</span>
+                </div>
+              </div>
+            </footer>
+          </div>
+
+          <div class="cert-action-bar">
+            <button id="btn-cert-back-map" type="button" class="nb-btn nb-btn-white">
+              ← 맵으로
+            </button>
+            <span class="cert-privacy-note">이름·서명·진행 상황은 어디에도 저장되거나 전송되지 않습니다.</span>
+            <div class="cert-action-right">
+              <button id="btn-restart-all" type="button" class="nb-btn nb-btn-white">
+                처음부터
+              </button>
+              <button id="btn-download-png" type="button" class="nb-btn nb-btn-primary">
+                PNG로 내려받기
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 만화 모아보기 (학생 진행·배지에 영향 없음) -->
+        <section id="screen-comic-hub" class="screen" aria-label="만화 모아보기">
+          <img class="bg-photo bg-photo-soft" src="assets/bg_roblox_fantasy.jpg" alt="" aria-hidden="true" />
+          <header class="comic-hub-topbar">
+            <button id="btn-comic-hub-back" type="button" class="nb-btn nb-btn-white nb-btn-sm">
+              ← 처음 화면
+            </button>
+            <h2 class="pixel-title comic-hub-title">만화 모아보기</h2>
+            <span class="comic-hub-note">배지 진행에 영향 없음</span>
+          </header>
+          <div class="comic-hub-wrap">
+            <div id="comic-hub-grid" class="comic-hub-grid" aria-label="핵심 가치 만화 5편"></div>
+            <p id="comic-hub-credit" class="comic-hub-credit">그림·목소리: 생성형 AI로 제작</p>
+          </div>
+        </section>
+
+        <!-- 7. 인쇄용 스티커 2종 (디벗 부착용 이름표 + 실천 점검용 스티커 A4 시트) -->
+        <section id="screen-stickers" class="screen" aria-label="인쇄용 스티커">
+          <img class="bg-photo bg-photo-soft" src="assets/bg_roblox_fantasy.jpg" alt="" aria-hidden="true" />
+          <header class="stickers-topbar">
+            <button id="btn-stickers-back" type="button" class="nb-btn nb-btn-white nb-btn-sm">
+              ← 처음 화면
+            </button>
+            <h2 class="pixel-title stickers-title">인쇄용 스티커 2종</h2>
+            <div class="stickers-actions">
+              <button id="btn-print-stickers" type="button" class="nb-btn nb-btn-sm nb-btn-white">
+                인쇄
+              </button>
+              <button id="btn-download-stickers" type="button" class="nb-btn nb-btn-sm nb-btn-primary">
+                PNG로 저장
+              </button>
+            </div>
+          </header>
+
+          <div id="stickers-print-area" class="stickers-scroll-area">
+            <div class="sticker-sheet-block">
+              <p class="sticker-section-label">1. 디벗 부착용 이름표 (디벗 뒷면에 가로로 붙여요)</p>
+              <div id="sticker-sheet-nameplate" class="sticker-sheet sticker-sheet-nameplate"></div>
+            </div>
+
+            <div class="sticker-sheet-block">
+              <p class="sticker-section-label">2. 실천 점검용 스티커 (A4 한 장 · 흰 칼선을 따라 오려요)</p>
+              <div id="sticker-sheet-checksheet" class="sticker-sheet sticker-sheet-checksheet"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
