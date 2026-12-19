@@ -75,34 +75,49 @@ window.APP_DATA = {
       },
       // 4컷 만화 (소리 켜짐: 음성 끝난 뒤 자동 진행 / 소리 꺼짐: 6초 자동 진행, 생성형 AI로 제작)
       comic: [
-        { image: "assets/comic_agency_1.jpg", audio: "assets/voice_agency_1.wav", speaker: "민수", line: "디벗으로 자료를 찾아볼까?", isAiGenerated: true },
-        { image: "assets/comic_agency_2.jpg", audio: "assets/voice_agency_2.wav", speaker: "민수", line: "오, 이거 그대로 베껴 쓰면 되겠다!", isAiGenerated: true },
+        { image: "assets/comic_agency_1.jpg", audio: "assets/voice_agency_1.wav", speaker: "모모", line: "디벗으로 자료를 찾아볼까?", isAiGenerated: true },
+        { image: "assets/comic_agency_2.jpg", audio: "assets/voice_agency_2.wav", speaker: "모모", line: "오, 이거 그대로 베껴 쓰면 되겠다!", isAiGenerated: true },
         { image: "assets/comic_agency_3.jpg", audio: "assets/voice_agency_3.wav", speaker: "선생님", line: "책 내용과 같은지 꼭 확인해 볼래?", isAiGenerated: true },
-        { image: "assets/comic_agency_4.jpg", audio: "assets/voice_agency_4.wav", speaker: "민수", line: "직접 확인하고 쓰니 믿을 수 있어요!", isAiGenerated: true }
+        { image: "assets/comic_agency_4.jpg", audio: "assets/voice_agency_4.wav", speaker: "모모", line: "직접 확인하고 쓰니 믿을 수 있어요!", isAiGenerated: true }
       ],
       description: "기술은 돕는 도구이며, 판단하고 고르는 주인은 나입니다.",
       mission: {
-        prompt: "궁금한 게 생겨서 디벗을 켜려 해요. 어떻게 하는 게 좋을까요?",
-        image: "",
-        audio: "",
-        isAiGenerated: false,
-        choices: [
+        type: "order",
+        kicker: "미션",
+        title: "디벗으로 조사할 때 할 일 순서 맞히기",
+        situation: "사회 시간, 디벗을 켜서 우리 고장의 옛이야기를 조사하려고 해요.",
+        instruction: "디벗을 바르게 사용하기 위해 해야 할 일을 알맞은 순서대로 1번부터 5번까지 차례대로 눌러요.",
+        screenTitle: "오늘의 탐구 계획표",
+        displayOrder: [2, 5, 1, 4, 3],
+        steps: [
           {
-            text: "찾은 답이 무조건 맞을 테니 생각하지 않고 그대로 적는다.",
-            isCorrect: false,
-            feedback: "다시 생각해 볼까요? 기술은 돕는 도구이고 판단하는 주인은 나예요."
+            order: 1,
+            emoji: "💭",
+            text: "디벗을 켜기 전에 내가 아는 것과 궁금한 점을 먼저 생각해요."
           },
           {
-            text: "먼저 스스로 생각한 뒤, 찾은 정보를 책이나 선생님께 다시 확인한다.",
-            isCorrect: true,
-            feedback: "정답이에요! 스스로 생각하고 다시 확인하는 멋진 주도성이에요."
+            order: 2,
+            emoji: "🔍",
+            text: "디벗을 켜고 오늘 배울 내용과 관련된 자료를 찾아요."
           },
           {
-            text: "디벗이 알려 주는 대로만 쓰고 학습과 관계없는 오락도 함께 한다.",
-            isCorrect: false,
-            feedback: "아쉬워요! 학습 목적과 오락 목적을 스스로 구분해야 해요."
+            order: 3,
+            emoji: "📖",
+            text: "찾은 이야기가 사실과 맞는지 교과서나 선생님께 다시 확인해요."
+          },
+          {
+            order: 4,
+            emoji: "✏️",
+            text: "확인한 내용을 내가 이해한 말로 공책에 정리해요."
+          },
+          {
+            order: 5,
+            emoji: "🔒",
+            text: "조사가 끝난 뒤에는 놀이 앱을 켜지 않고 디벗 화면을 닫아요."
           }
-        ]
+        ],
+        hint: "먼저 내 생각을 떠올리고, 찾은 뒤엔 꼭 맞는지 확인한 다음 마무리해야 주인이 될 수 있어요!",
+        learned: "디벗을 쓰기 전 스스로 생각하고, 찾은 정보는 책·선생님께 다시 확인하며, 끝난 뒤 오락 사용까지 스스로 조절하는 주인이 되었어요."
       },
       promises: [
         "디벗을 사용하기 전에 스스로 먼저 생각하는 시간을 갖겠습니다. (활용 전·40쪽)",
@@ -132,10 +147,10 @@ window.APP_DATA = {
         isAiGenerated: true
       },
       comic: [
-        { image: "assets/comic_purpose_1.jpg", audio: "assets/voice_purpose_1.wav", speaker: "민수", line: "오늘 배울 내용을 디벗으로 찾아야지!", isAiGenerated: true },
-        { image: "assets/comic_purpose_2.jpg", audio: "assets/voice_purpose_2.wav", speaker: "민수", line: "선생님 안 보시네… 몰래 우리 반 보드에 있는 게임 할까?", isAiGenerated: true },
-        { image: "assets/comic_purpose_3.jpg", audio: "assets/voice_purpose_3.wav", speaker: "민수", line: "아차, 지금은 공부할 시간이야! 닫자.", isAiGenerated: true },
-        { image: "assets/comic_purpose_4.jpg", audio: "assets/voice_purpose_4.wav", speaker: "민수", line: "공부 목표에 맞게 쓰니 금방 끝났어!", isAiGenerated: true }
+        { image: "assets/comic_purpose_1.jpg", audio: "assets/voice_purpose_1.wav", speaker: "모모", line: "오늘 배울 내용을 디벗으로 찾아야지!", isAiGenerated: true },
+        { image: "assets/comic_purpose_2.jpg", audio: "assets/voice_purpose_2.wav", speaker: "모모", line: "선생님 안 보시네… 몰래 우리 반 보드에 있는 게임 할까?", isAiGenerated: true },
+        { image: "assets/comic_purpose_3.jpg", audio: "assets/voice_purpose_3.wav", speaker: "모모", line: "아차, 지금은 공부할 시간이야! 닫자.", isAiGenerated: true },
+        { image: "assets/comic_purpose_4.jpg", audio: "assets/voice_purpose_4.wav", speaker: "모모", line: "공부 목표에 맞게 쓰니 금방 끝났어!", isAiGenerated: true }
       ],
       description: "재미가 아니라 내 배움과 성장에 도움이 될 때만 씁니다.",
       mission: {
@@ -189,10 +204,10 @@ window.APP_DATA = {
         isAiGenerated: true
       },
       comic: [
-        { image: "assets/comic_inclusion_1.jpg", audio: "assets/voice_inclusion_1.wav", speaker: "민수", line: "내 디벗 과제는 벌써 다 끝났어!", isAiGenerated: true },
-        { image: "assets/comic_inclusion_2.jpg", audio: "assets/voice_inclusion_2.wav", speaker: "민수", line: "지우가 막혔네… 그냥 나 먼저 쉴까?", isAiGenerated: true },
-        { image: "assets/comic_inclusion_3.jpg", audio: "assets/voice_inclusion_3.wav", speaker: "민수", line: "안 돼, 같이 배워야지! 내가 도와줄게.", isAiGenerated: true },
-        { image: "assets/comic_inclusion_4.jpg", audio: "assets/voice_inclusion_4.wav", speaker: "지우", line: "고마워 민수야! 같이 하니 쉽고 재밌어!", isAiGenerated: true }
+        { image: "assets/comic_inclusion_1.jpg", audio: "assets/voice_inclusion_1.wav", speaker: "모모", line: "내 디벗 과제는 벌써 다 끝났어!", isAiGenerated: true },
+        { image: "assets/comic_inclusion_2.jpg", audio: "assets/voice_inclusion_2.wav", speaker: "모모", line: "보보가 막혔네… 그냥 나 먼저 쉴까?", isAiGenerated: true },
+        { image: "assets/comic_inclusion_3.jpg", audio: "assets/voice_inclusion_3.wav", speaker: "모모", line: "안 돼, 같이 배워야지! 내가 도와줄게.", isAiGenerated: true },
+        { image: "assets/comic_inclusion_4.jpg", audio: "assets/voice_inclusion_4.wav", speaker: "보보", line: "고마워 모모야! 같이 하니 쉽고 재밌어!", isAiGenerated: true }
       ],
       description: "누구도 빠지지 않고 모든 친구가 함께 배우도록 씁니다.",
       mission: {
@@ -246,10 +261,10 @@ window.APP_DATA = {
         isAiGenerated: true
       },
       comic: [
-        { image: "assets/comic_safety_1.jpg", audio: "assets/voice_safety_1.wav", speaker: "민수", line: "디벗으로 수업 자료를 잘 보고 있어.", isAiGenerated: true },
-        { image: "assets/comic_safety_2.jpg", audio: "assets/voice_safety_2.wav", speaker: "민수", line: "어? 이름이랑 주소를 적으라고 나오네?", isAiGenerated: true },
+        { image: "assets/comic_safety_1.jpg", audio: "assets/voice_safety_1.wav", speaker: "모모", line: "디벗으로 수업 자료를 잘 보고 있어.", isAiGenerated: true },
+        { image: "assets/comic_safety_2.jpg", audio: "assets/voice_safety_2.wav", speaker: "모모", line: "어? 이름이랑 주소를 적으라고 나오네?", isAiGenerated: true },
         { image: "assets/comic_safety_3.jpg", audio: "assets/voice_safety_3.wav", speaker: "선생님", line: "잠깐! 개인정보는 절대 적지 말고 닫자.", isAiGenerated: true },
-        { image: "assets/comic_safety_4.jpg", audio: "assets/voice_safety_4.wav", speaker: "민수", line: "입력 안 하고 선생님께 알렸어요!", isAiGenerated: true }
+        { image: "assets/comic_safety_4.jpg", audio: "assets/voice_safety_4.wav", speaker: "모모", line: "입력 안 하고 선생님께 알렸어요!", isAiGenerated: true }
       ],
       description: "내 몸과 마음, 소중한 개인정보를 안전하게 지킵니다.",
       mission: {
@@ -303,10 +318,10 @@ window.APP_DATA = {
         isAiGenerated: true
       },
       comic: [
-        { image: "assets/comic_transparency_1.jpg", audio: "assets/voice_transparency_1.wav", speaker: "민수", line: "디벗으로 찾아서 발표 자료를 만들었어.", isAiGenerated: true },
-        { image: "assets/comic_transparency_2.jpg", audio: "assets/voice_transparency_2.wav", speaker: "민수", line: "내가 다 만든 것처럼 출처는 빼 버릴까?", isAiGenerated: true },
+        { image: "assets/comic_transparency_1.jpg", audio: "assets/voice_transparency_1.wav", speaker: "모모", line: "디벗으로 찾아서 발표 자료를 만들었어.", isAiGenerated: true },
+        { image: "assets/comic_transparency_2.jpg", audio: "assets/voice_transparency_2.wav", speaker: "모모", line: "내가 다 만든 것처럼 출처는 빼 버릴까?", isAiGenerated: true },
         { image: "assets/comic_transparency_3.jpg", audio: "assets/voice_transparency_3.wav", speaker: "선생님", line: "도움받은 곳과 출처를 솔직히 적어 보자.", isAiGenerated: true },
-        { image: "assets/comic_transparency_4.jpg", audio: "assets/voice_transparency_4.wav", speaker: "민수", line: "정직하게 출처를 밝히니 마음이 뿌듯해요!", isAiGenerated: true }
+        { image: "assets/comic_transparency_4.jpg", audio: "assets/voice_transparency_4.wav", speaker: "모모", line: "정직하게 출처를 밝히니 마음이 뿌듯해요!", isAiGenerated: true }
       ],
       description: "어디에 도움을 받았는지 솔직히 밝혀 믿음을 쌓습니다.",
       mission: {
