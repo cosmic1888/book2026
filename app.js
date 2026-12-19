@@ -775,13 +775,13 @@
 
     var isValEarned = !!state.earnedIds[val.id];
     var isAnyGallery = !!(state.comicGalleryMode || state.missionGalleryMode);
-    var showRealTitle = isValEarned || isAnyGallery;
+    var displayValName = getValueDisplayName(val, isValEarned);
     if (state.comicGalleryMode) {
-      el("value-header-title").textContent = val.order + ". " + val.name + " 만화";
+      el("value-header-title").textContent = val.order + ". " + displayValName + " 만화";
     } else if (state.missionGalleryMode) {
-      el("value-header-title").textContent = val.order + ". " + val.name + " 미션";
+      el("value-header-title").textContent = val.order + ". " + displayValName + " 미션";
     } else {
-      el("value-header-title").textContent = val.order + ". " + getValueDisplayName(val, showRealTitle);
+      el("value-header-title").textContent = val.order + ". " + displayValName;
     }
 
     var backMapBtn = el("btn-value-back-map");
@@ -2929,9 +2929,10 @@
         card.style.setProperty("--card-accent", val.color);
         card.style.setProperty("--card-accent-text", val.textOnColor || "#111111");
 
+        var displayName = getValueDisplayName(val, !!state.earnedIds[val.id]);
         var head = document.createElement("div");
         head.className = "comic-hub-card-head";
-        head.textContent = val.order + ". " + val.name;
+        head.textContent = val.order + ". " + displayName;
 
         var thumbWrap = document.createElement("div");
         thumbWrap.className = "comic-hub-thumb-wrap";
@@ -2939,7 +2940,7 @@
         if (firstPanel && firstPanel.image) {
           var img = document.createElement("img");
           img.src = firstPanel.image;
-          img.alt = val.name + " 만화 미리보기";
+          img.alt = displayName + " 만화 미리보기";
           img.className = "comic-hub-thumb";
           thumbWrap.appendChild(img);
         }
@@ -2989,9 +2990,10 @@
         card.style.setProperty("--card-accent", val.color);
         card.style.setProperty("--card-accent-text", val.textOnColor || "#111111");
 
+        var displayName = getValueDisplayName(val, !!state.earnedIds[val.id]);
         var head = document.createElement("div");
         head.className = "comic-hub-card-head";
-        head.textContent = val.order + ". " + val.name;
+        head.textContent = val.order + ". " + displayName;
 
         var preview = document.createElement("div");
         preview.className = "mission-hub-preview";
@@ -3001,7 +3003,7 @@
         emojiEl.textContent = MISSION_HUB_EMOJIS[m.type] || "🎯";
         var titleEl = document.createElement("span");
         titleEl.className = "mission-hub-mtitle";
-        titleEl.textContent = m.title || (val.name + " 미션");
+        titleEl.textContent = m.title || (displayName + " 미션");
         preview.appendChild(emojiEl);
         preview.appendChild(titleEl);
 
