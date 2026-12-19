@@ -154,27 +154,52 @@ window.APP_DATA = {
       ],
       description: "재미가 아니라 내 배움과 성장에 도움이 될 때만 씁니다.",
       mission: {
-        prompt: "선생님께서 디벗으로 학습 자료를 찾으라고 하셨어요. 알맞은 행동은?",
-        image: "",
-        audio: "",
-        isAiGenerated: false,
-        choices: [
+        type: "app-select",
+        kicker: "미션",
+        title: "수업 목표에 맞는 앱만 골라 열기",
+        situation: "사회 시간, 선생님께서 오늘 배울 우리 고장의 지도를 찾아보라고 하셨어요.",
+        instruction: "오늘 공부 목표에 맞고 선생님이 허락하신 앱만 눌러서 켜요.",
+        screenTitle: "수업 시간 디벗 바탕화면",
+        displayOrder: [0, 2, 4, 1, 3],
+        items: [
           {
-            text: "선생님께 안내받은 허용 범위 안에서, 학습 목표에 맞게만 사용한다.",
-            isCorrect: true,
-            feedback: "정답이에요! 배움과 성장에 도움이 될 때만 바르게 쓰고 있어요."
+            id: "map",
+            emoji: "🗺️",
+            name: "디지털 우리 고장 지도",
+            desc: "선생님이 안내한 동네 길·장소 찾기",
+            isCorrect: true
           },
           {
-            text: "선생님 몰래 게임, 유튜브, SNS를 잠깐씩 보다가 다시 돌아온다.",
-            isCorrect: false,
-            feedback: "안 돼요! 수업과 무관한 콘텐츠는 보지 않기로 약속했어요."
+            id: "ency",
+            emoji: "📚",
+            name: "어린이 백과사전",
+            desc: "우리 고장 문화유산 설명 읽기",
+            isCorrect: true
           },
           {
-            text: "학습이 끝난 뒤에도 심심하니 목적 없이 계속 사용한다.",
-            isCorrect: false,
-            feedback: "다시 골라 볼까요? 학습 목적 없이 무분별하게 쓰지 않아요."
+            id: "animal",
+            emoji: "🐾",
+            name: "신기한 동물 짧은 영상",
+            desc: "수업과 상관없지만 궁금해서 보고 싶은 추천 영상",
+            isCorrect: false
+          },
+          {
+            id: "game",
+            emoji: "🎲",
+            name: "우리 반 보드 미니게임",
+            desc: "잠깐 쉬는 기분으로 할 수 있는 반 친구들 인기 게임",
+            isCorrect: false
+          },
+          {
+            id: "board",
+            emoji: "💬",
+            name: "우리 반 출석부 보드",
+            desc: "어제 찍은 재미있는 사진 확인하기",
+            isCorrect: false
           }
-        ]
+        ],
+        hint: "호기심이 생기는 영상이나 재미있는 게임 대신, 선생님이 안내해 주신 오늘 수업 목표와 이어진 앱만 골라 보세요!",
+        learned: "단순한 재미나 호기심이 아니라 선생님이 정한 범위와 배움의 목표에 맞을 때만 디벗을 바르게 쓰기로 다짐했어요."
       },
       promises: [
         "선생님께 안내받은 허용 범위 안에서, 디벗을 수업 목적으로만 사용하겠습니다. (활용 전·40쪽)",
@@ -211,27 +236,42 @@ window.APP_DATA = {
       ],
       description: "누구도 빠지지 않고 모든 친구가 함께 배우도록 씁니다.",
       mission: {
-        prompt: "옆 친구가 디벗 사용법을 몰라 어려워하고 있어요. 어떻게 할까요?",
-        image: "",
-        audio: "",
-        isAiGenerated: false,
-        choices: [
+        type: "rewrite",
+        kicker: "미션",
+        title: "속상한 말을 친절한 말로 바꾸기",
+        situation: "나는 모둠 과제를 일찍 끝냈는데, 옆자리 보보는 디벗 화면이 헷갈려 멈춰 서 있어요.",
+        instruction: "보보가 속상하지 않고 함께 배울 수 있도록 입력 창에 적힌 말을 눌러 알맞은 따뜻한 말로 고쳐 써요.",
+        screenTitle: "모둠 활동 글 입력 창",
+        draftText: "보보야, 왜 이렇게 느려? 그냥 내가 다 찾아 줄 테니 넌 보지 마.",
+        displayOrder: [0, 1, 3, 2],
+        items: [
           {
-            text: "내 것만 빨리 끝내고 친구는 모르는 채로 둔다.",
-            isCorrect: false,
-            feedback: "다시 생각해 볼까요? 모든 친구가 함께 배우는 게 중요해요."
+            id: "hurt1",
+            emoji: "😤",
+            text: "보보야, 왜 이렇게 느려? 그냥 내가 다 찾아 줄 테니 넌 보지 마.",
+            isCorrect: false
           },
           {
-            text: "귀찮으니까 내가 다 해 줄 테니 친구는 보기만 하라고 한다.",
-            isCorrect: false,
-            feedback: "아쉬워요! 친구도 직접 배우며 성장할 수 있도록 함께 도와줘야 해요."
+            id: "hurt2",
+            emoji: "🏃",
+            text: "나는 벌써 다 끝났으니까 쉬고 있을게, 넌 천천히 혼자 찾아봐.",
+            isCorrect: false
           },
           {
-            text: "함께 사용하며 친절히 도와주고 같이 성장하도록 노력한다.",
-            isCorrect: true,
-            feedback: "정답이에요! 누구도 빠지지 않게 친구를 돕는 따뜻한 마음이에요."
+            id: "hurt3",
+            emoji: "⏱️",
+            text: "곧 발표 시간이니까 아무 글이나 얼른 복사해서 붙여 넣고 끝내자.",
+            isCorrect: false
+          },
+          {
+            id: "kind",
+            emoji: "🤝",
+            text: "어려우면 내 화면이랑 같이 보면서 찾자! 여기를 먼저 누르면 돼.",
+            isCorrect: true
           }
-        ]
+        ],
+        hint: "대신 다 해 주거나 혼자 쉬기만 하면 친구가 함께 성장하기 어려우니, 옆에서 친절히 도와주는 말을 골라 고쳐 보세요!",
+        learned: "디벗을 어려워하는 친구가 있을 때 친절히 도와주며, 나 혼자만 끝내지 않고 모든 친구와 함께 배우고 성장해요."
       },
       promises: [
         "선생님이나 친구와 함께 사용하며 협력하고 상호작용하는 자세를 준비하겠습니다. (활용 전·40쪽)",
@@ -268,27 +308,52 @@ window.APP_DATA = {
       ],
       description: "내 몸과 마음, 소중한 개인정보를 안전하게 지킵니다.",
       mission: {
-        prompt: "디벗을 쓰다가 개인정보를 입력하라는 화면이나 이상한 글이 나왔어요. 어떻게 할까요?",
-        image: "",
-        audio: "",
-        isAiGenerated: false,
-        choices: [
+        type: "spot-mask",
+        kicker: "미션",
+        title: "사진 속 개인정보 찾아 가리기",
+        situation: "즐겁게 디벗 수업을 한 사진을 학급 누리집에 올리기 전에 마지막으로 살펴보고 있어요.",
+        instruction: "사진에 그대로 보이면 위험한 개인정보와 계정 정보 3곳을 찾아 눌러 가림 스티커를 붙여요.",
+        screenTitle: "교실 디벗 수업 인증샷 (올리기 전 확인)",
+        displayOrder: [3, 0, 1, 4, 2],
+        items: [
           {
-            text: "이름·주소·전화번호를 입력하고 다음 화면으로 넘어간다.",
-            isCorrect: false,
-            feedback: "위험해요! 개인정보와 계정 정보는 절대 입력하거나 알리지 않아요."
+            id: "name",
+            emoji: "🪪",
+            name: "책상 모서리 이름표",
+            detail: "중계초 4학년 2반 김모모",
+            isCorrect: true
           },
           {
-            text: "개인정보는 입력하지 않고 선생님이나 부모님께 바로 이야기한다.",
-            isCorrect: true,
-            feedback: "정답이에요! 내 개인정보와 마음을 안전하게 지키는 올바른 행동이에요."
+            id: "account",
+            emoji: "🔐",
+            name: "크롬북 화면 귀퉁이 쪽지",
+            detail: "학교 로그인 아이디·비밀번호 메모",
+            isCorrect: true
           },
           {
-            text: "궁금하니까 수업 중에도 계속 눌러 보고 친구들에게만 몰래 보여 준다.",
-            isCorrect: false,
-            feedback: "다시 생각해 볼까요? 불편하거나 이상한 콘텐츠는 바로 어른께 알려야 해요."
+            id: "phone",
+            emoji: "📱",
+            name: "필통 옆에 놓인 메모지",
+            detail: "집 주소와 보호자 전화번호 적힌 쪽지",
+            isCorrect: true
+          },
+          {
+            id: "book",
+            emoji: "📘",
+            name: "펼쳐진 사회 교과서",
+            detail: "우리 고장의 생활 단원 그림",
+            isCorrect: false
+          },
+          {
+            id: "plant",
+            emoji: "🪴",
+            name: "창가에 놓인 작은 화분과 햇빛",
+            detail: "교실 풍경",
+            isCorrect: false
           }
-        ]
+        ],
+        hint: "교과서나 화분은 괜찮지만, 내 이름·집 주소·전화번호·비밀번호처럼 나만 알아야 할 정보가 보인 곳을 찾아 눌러 주세요!",
+        learned: "이름·주소·전화번호와 계정 정보가 밖으로 새어나가지 않게 꼭꼭 가리고 지키며 안전하게 디벗을 사용해요."
       },
       promises: [
         "이름·주소·전화번호 같은 개인정보와 계정 정보를 다른 사람에게 알리거나 입력하지 않겠습니다. (활용 전·40쪽)",
@@ -325,27 +390,28 @@ window.APP_DATA = {
       ],
       description: "어디에 도움을 받았는지 솔직히 밝혀 믿음을 쌓습니다.",
       mission: {
-        prompt: "디벗으로 자료를 찾아 발표 자료를 만들었어요. 꼭 지켜야 할 것은?",
-        image: "",
-        audio: "",
-        isAiGenerated: false,
-        choices: [
-          {
-            text: "내가 다 직접 만든 것처럼 도움받은 부분과 출처를 숨긴다.",
-            isCorrect: false,
-            feedback: "아쉬워요! 어디에 도움을 받았는지 솔직하게 밝혀야 믿음을 쌓을 수 있어요."
-          },
-          {
-            text: "스스로 생각한 부분과 도움받은 부분을 구분하고 자료의 출처를 밝힌다.",
-            isCorrect: true,
-            feedback: "정답이에요! 정직하게 출처를 밝히는 멋진 투명성이에요."
-          },
-          {
-            text: "선생님께 안내받지 않은 범위까지 마음대로 써도 말하지 않는다.",
-            isCorrect: false,
-            feedback: "다시 골라 볼까요? 디벗 사용 범위는 선생님께 미리 안내받아야 해요."
-          }
-        ]
+        type: "drag-match",
+        kicker: "미션",
+        title: "가져온 자료에 출처 붙이기",
+        situation: "발표 자료에 내가 쓴 글과 디벗에서 도움을 받아 가져온 자료가 한꺼번에 섞여 있어요.",
+        instruction: "발표 자료 칸마다 알맞은 딱지를 끌어다 놓아 어디에서 도움을 받았는지 정직하게 밝혀요.",
+        screenTitle: "우리 동네 환경 지킴이 발표 자료",
+        slots: [
+          { id: "gov", emoji: "📊", label: "우리 동네 쓰레기 통계 그래프" },
+          { id: "book", emoji: "♻️", label: "올바른 분리배출 순서 그림" },
+          { id: "ai", emoji: "📝", label: "긴 기사 내용을 쉽게 줄인 글" },
+          { id: "self", emoji: "✍️", label: "내가 지킬 환경 다짐 한 줄" }
+        ],
+        displayOrder: [2, 0, 4, 1, 3],
+        tags: [
+          { id: "tag-gov", emoji: "🏛️", label: "[출처: 구청 환경 누리집]", targetSlot: "gov" },
+          { id: "tag-book", emoji: "📚", label: "[출처: 어린이 환경 백과]", targetSlot: "book" },
+          { id: "tag-ai", emoji: "🤖", label: "[도움: 디벗 요약 기능]", targetSlot: "ai" },
+          { id: "tag-self", emoji: "💡", label: "[내 생각: 내가 직접 쓴 글]", targetSlot: "self" },
+          { id: "tag-hide", emoji: "🤫", label: "[출처 적지 않고 내 글처럼 두기]", targetSlot: null }
+        ],
+        hint: "내가 직접 쓴 생각과 누리집·책·디벗 기능의 도움을 받은 부분을 솔직하게 구분해 알맞은 출처 딱지를 붙여 보세요!",
+        learned: "내가 스스로 생각한 부분과 도움을 받은 부분을 정확히 구분하고 자료의 출처를 정직하게 밝혀 친구들과의 믿음을 쌓아요."
       },
       promises: [
         "디벗을 어디까지 사용해도 되는지 선생님께 미리 안내받겠습니다. (활용 전·40쪽)",

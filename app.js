@@ -27,6 +27,7 @@
     activeStepKey: "description",
     missionSolved: {},      // { [valueId]: true }
     missionOrderProgress: {}, // { [valueId]: number } (완료된 순서 개수)
+    missionProgressMap: {},   // { [valueId]: object } (나머지 4종 미션 진행 상태)
     missionFeedback: "",
     missionSelectedIdx: null,
     missionShakeIdx: null,
@@ -43,8 +44,16 @@
     comicTypeTimer: null,
     comicAudio: null,
     soundEnabled: true,
-    comicGalleryMode: false
+    comicGalleryMode: false,
+    missionGalleryMode: false,
+    galleryMission: {
+      solved: {},
+      orderProgress: {},
+      progressMap: {}
+    }
   };
+
+  var activeDragCleanup = null;
 
   function el(id) {
     return document.getElementById(id);
@@ -159,12 +168,17 @@
     }
     if (name !== "value") {
       stopComicTimers();
+      if (typeof activeDragCleanup === "function") {
+        activeDragCleanup();
+        activeDragCleanup = null;
+      }
       if (state.missionShakeTimer !== null) {
         window.clearTimeout(state.missionShakeTimer);
         state.missionShakeTimer = null;
       }
       state.missionShakeIdx = null;
       state.comicGalleryMode = false;
+      state.missionGalleryMode = false;
       var sv = el("screen-value");
       if (sv) {
         sv.classList.remove("is-comic-step");
@@ -687,9 +701,20 @@
   }
 
   // ===== 3. 가치 학습 화면 (만화 → 설명 → 미션 → 약속) =====
+  function isSituationMissionType(mission) {
+    if (!mission) return false;
+    return (
+      mission.type === "order" ||
+      mission.type === "app-select" ||
+      mission.type === "rewrite" ||
+      mission.type === "spot-mask" ||
+      mission.type === "drag-match"
+    );
+  }
+
   function hasMissionData(val) {
     if (!val || !val.mission) return false;
-    if (val.mission.type === "order" && Array.isArray(val.mission.steps) && val.mission.steps.length > 0) {
+    if (isSituationMissionType(val.mission)) {
       return true;
     }
     return Array.isArray(val.mission.choices) && val.mission.choices.length > 0;
@@ -749,20 +774,25 @@
     }
 
     var isValEarned = !!state.earnedIds[val.id];
-    var showRealTitle = isValEarned || state.comicGalleryMode;
-    el("value-header-title").textContent = state.comicGalleryMode
-      ? val.order + ". " + val.name + " 만화"
-      : val.order + ". " + getValueDisplayName(val, showRealTitle);
+    var isAnyGallery = !!(state.comicGalleryMode || state.missionGalleryMode);
+    var showRealTitle = isValEarned || isAnyGallery;
+    if (state.comicGalleryMode) {
+      el("value-header-title").textContent = val.order + ". " + val.name + " 만화";
+    } else if (state.missionGalleryMode) {
+      el("value-header-title").textContent = val.order + ". " + val.name + " 미션";
+    } else {
+      el("value-header-title").textContent = val.order + ". " + getValueDisplayName(val, showRealTitle);
+    }
 
     var backMapBtn = el("btn-value-back-map");
     if (backMapBtn) {
-      backMapBtn.textContent = state.comicGalleryMode ? "← 모아보기" : "← 맵으로";
+      backMapBtn.textContent = isAnyGallery ? "← 모아보기" : "← 맵으로";
     }
 
-    // 상단 진행 단계 표시 (만화 모아보기에서는 숨김)
+    // 상단 진행 단계 표시 (만화/미션 모아보기에서는 숨김)
     var track = el("value-step-track");
     track.innerHTML = "";
-    track.hidden = !!state.comicGalleryMode;
+    track.hidden = isAnyGallery;
     for (var i = 0; i < STEP_META.length; i++) {
       var meta = STEP_META[i];
       var node = document.createElement("span");
@@ -798,11 +828,15 @@
     var nextBtn = el("btn-value-next");
     var hint = el("value-footer-hint");
 
-    prevBtn.textContent = curIdx === 0 ? "← 맵으로" : "이전";
+    prevBtn.textContent = state.missionGalleryMode ? "← 모아보기" : (curIdx === 0 ? "← 맵으로" : "이전");
     nextBtn.disabled = false;
 
     stopComicTimers();
-    var isSituationMission = state.activeStepKey === "mission" && val.mission && val.mission.type === "order";
+    if (typeof activeDragCleanup === "function") {
+      activeDragCleanup();
+      activeDragCleanup = null;
+    }
+    var isSituationMission = state.activeStepKey === "mission" && isSituationMissionType(val.mission);
     var screenValueEl = el("screen-value");
     if (screenValueEl) {
       screenValueEl.classList.toggle("is-comic-step", state.activeStepKey === "comic");
@@ -819,11 +853,14 @@
       hint.textContent = "내용을 잘 읽고 다음 버튼을 눌러 주세요.";
     } else if (state.activeStepKey === "mission") {
       renderMissionBody(body, val);
-      var solved = !!state.missionSolved[val.id];
+      var mCtx = getMissionCtx();
+      var solved = !!mCtx.solved[val.id];
       nextBtn.textContent = "약속 체크 →";
       nextBtn.disabled = !solved;
-      if (isSituationMission) {
-        hint.textContent = solved ? "미션 완료! 아래 '약속 보러 가기'를 눌러 주세요." : "순서대로 누르면 바로 색이 바뀌어요.";
+      if (state.missionGalleryMode) {
+        hint.textContent = "모아보기에서는 배지 진행에 영향을 주지 않아요.";
+      } else if (isSituationMission) {
+        hint.textContent = solved ? "미션 완료! 아래 '약속 보러 가기'를 눌러 주세요." : "화면을 보고 알맞은 행동을 직접 해 보세요.";
       } else {
         hint.textContent = solved ? "미션 성공! 약속 체크로 넘어가세요." : "알맞은 답을 골라 몬스터를 물리쳐 주세요.";
       }
@@ -1099,16 +1136,48 @@
     body.appendChild(layout);
   }
 
-  function renderOrderMissionBody(body, val) {
-    var m = val.mission;
-    var steps = m.steps || [];
-    var total = steps.length;
-    var progress = state.missionSolved[val.id] ? total : (state.missionOrderProgress[val.id] || 0);
-    var isComplete = progress >= total;
-    if (isComplete) {
-      state.missionSolved[val.id] = true;
+  function getMissionCtx() {
+    if (state.missionGalleryMode) {
+      return {
+        solved: state.galleryMission.solved,
+        orderProgress: state.galleryMission.orderProgress,
+        progressMap: state.galleryMission.progressMap
+      };
     }
+    return {
+      solved: state.missionSolved,
+      orderProgress: state.missionOrderProgress,
+      progressMap: state.missionProgressMap
+    };
+  }
 
+  function triggerMissionShake(selector, index, hintText) {
+    if (state.missionShakeTimer !== null) {
+      window.clearTimeout(state.missionShakeTimer);
+      state.missionShakeTimer = null;
+    }
+    state.missionShakeIdx = null;
+    state.missionFeedback = hintText || "";
+    renderValueScreen();
+    window.requestAnimationFrame(function () {
+      state.missionShakeIdx = index;
+      var nodes = document.querySelectorAll(selector);
+      var target = nodes[index];
+      if (target) {
+        target.classList.remove("is-shake");
+        void target.offsetWidth;
+        target.classList.add("is-shake");
+        state.missionShakeTimer = window.setTimeout(function () {
+          state.missionShakeTimer = null;
+          state.missionShakeIdx = null;
+          target.classList.remove("is-shake");
+        }, 420);
+      }
+    });
+  }
+
+  function createSituationShell(val, barIcon, pipNodes, isComplete, idleText) {
+    var m = val.mission;
     var layout = document.createElement("div");
     layout.className = "sm-layout";
 
@@ -1147,11 +1216,92 @@
 
     var divotTitle = document.createElement("div");
     divotTitle.className = "sm-divot-title";
-    divotTitle.textContent = "💻 " + (m.screenTitle || "오늘의 탐구 계획표");
+    divotTitle.textContent = (barIcon || "💻") + " " + (m.screenTitle || "디벗 화면");
 
     var stepPips = document.createElement("div");
     stepPips.className = "sm-step-pips";
-    stepPips.setAttribute("aria-label", "순서 진행");
+    for (var p = 0; p < pipNodes.length; p++) {
+      stepPips.appendChild(pipNodes[p]);
+    }
+
+    divotBar.appendChild(divotTitle);
+    divotBar.appendChild(stepPips);
+    divotFrame.appendChild(divotBar);
+    layout.appendChild(divotFrame);
+
+    // 4. 결과 칸
+    var resultBox = document.createElement("div");
+    resultBox.className = "sm-result-box";
+
+    if (isComplete) {
+      resultBox.classList.add("is-complete");
+      var resTextWrap = document.createElement("div");
+      resTextWrap.className = "sm-result-text-wrap";
+
+      var doneTag = document.createElement("span");
+      doneTag.className = "sm-done-tag";
+      doneTag.textContent = "미션 완료!";
+
+      var learnedEl = document.createElement("p");
+      learnedEl.className = "sm-learned-text";
+      learnedEl.textContent = m.learned || "";
+
+      resTextWrap.appendChild(doneTag);
+      resTextWrap.appendChild(learnedEl);
+
+      var goBtn = document.createElement("button");
+      goBtn.type = "button";
+      goBtn.className = "nb-btn nb-btn-primary sm-go-btn";
+      if (state.missionGalleryMode) {
+        goBtn.textContent = "← 미션 모아보기";
+        goBtn.addEventListener("click", function () {
+          renderMissionHubScreen();
+          showScreen("mission-hub");
+        });
+      } else {
+        goBtn.textContent = "약속 보러 가기";
+        goBtn.addEventListener("click", function () {
+          state.activeStepKey = "promises";
+          renderValueScreen();
+        });
+      }
+
+      resultBox.appendChild(resTextWrap);
+      resultBox.appendChild(goBtn);
+    } else if (state.missionFeedback) {
+      resultBox.classList.add("is-hint");
+      var hintLine = document.createElement("p");
+      hintLine.className = "sm-hint-text";
+      hintLine.textContent = "💡 " + state.missionFeedback;
+      resultBox.appendChild(hintLine);
+    } else {
+      resultBox.classList.add("is-idle");
+      var idleLine = document.createElement("p");
+      idleLine.className = "sm-idle-text";
+      idleLine.textContent = idleText || "";
+      resultBox.appendChild(idleLine);
+    }
+
+    layout.appendChild(resultBox);
+
+    return {
+      layout: layout,
+      divotFrame: divotFrame
+    };
+  }
+
+  function renderOrderMissionBody(body, val) {
+    var m = val.mission;
+    var ctx = getMissionCtx();
+    var steps = m.steps || [];
+    var total = steps.length;
+    var progress = ctx.solved[val.id] ? total : (ctx.orderProgress[val.id] || 0);
+    var isComplete = progress >= total;
+    if (isComplete) {
+      ctx.solved[val.id] = true;
+    }
+
+    var pips = [];
     for (var s = 1; s <= total; s++) {
       var pip = document.createElement("span");
       pip.className = "sm-step-pip";
@@ -1164,12 +1314,16 @@
       } else {
         pip.textContent = String(s);
       }
-      stepPips.appendChild(pip);
+      pips.push(pip);
     }
 
-    divotBar.appendChild(divotTitle);
-    divotBar.appendChild(stepPips);
-    divotFrame.appendChild(divotBar);
+    var shell = createSituationShell(
+      val,
+      "💻",
+      pips,
+      isComplete,
+      "지금 " + (progress + 1) + "번에 들어갈 카드를 디벗 화면에서 눌러 보세요!"
+    );
 
     var orderMap = {};
     for (var idxMap = 0; idxMap < steps.length; idxMap++) {
@@ -1187,7 +1341,6 @@
         var stepObj = orderMap[ordNum];
         if (!stepObj) return;
         var isMatched = stepObj.order <= progress;
-        var isShaking = state.missionShakeIdx === slotIndex;
 
         var cardBtn = document.createElement("button");
         cardBtn.type = "button";
@@ -1198,9 +1351,6 @@
         if (isMatched) {
           cardBtn.classList.add("is-matched");
           cardBtn.disabled = true;
-        }
-        if (isShaking) {
-          cardBtn.classList.add("is-shake");
         }
 
         var badgeSpan = document.createElement("span");
@@ -1222,38 +1372,17 @@
 
         cardBtn.addEventListener("click", function () {
           if (isMatched || isComplete) return;
-          if (state.missionShakeTimer !== null) {
-            window.clearTimeout(state.missionShakeTimer);
-            state.missionShakeTimer = null;
-          }
           var expected = progress + 1;
           if (stepObj.order === expected) {
-            state.missionOrderProgress[val.id] = expected;
+            ctx.orderProgress[val.id] = expected;
             state.missionShakeIdx = null;
             state.missionFeedback = "";
             if (expected >= total) {
-              state.missionSolved[val.id] = true;
+              ctx.solved[val.id] = true;
             }
             renderValueScreen();
           } else {
-            state.missionShakeIdx = null;
-            state.missionFeedback = m.hint || "";
-            renderValueScreen();
-            window.requestAnimationFrame(function () {
-              state.missionShakeIdx = slotIndex;
-              var btns = document.querySelectorAll(".sm-order-btn");
-              var targetBtn = btns[slotIndex];
-              if (targetBtn) {
-                targetBtn.classList.remove("is-shake");
-                void targetBtn.offsetWidth;
-                targetBtn.classList.add("is-shake");
-                state.missionShakeTimer = window.setTimeout(function () {
-                  state.missionShakeTimer = null;
-                  state.missionShakeIdx = null;
-                  targetBtn.classList.remove("is-shake");
-                }, 420);
-              }
-            });
+            triggerMissionShake(".sm-order-btn", slotIndex, m.hint || "");
           }
         });
 
@@ -1261,61 +1390,649 @@
       })(displaySeq[i], i);
     }
 
-    divotFrame.appendChild(cardsGrid);
-    layout.appendChild(divotFrame);
+    shell.divotFrame.appendChild(cardsGrid);
+    body.appendChild(shell.layout);
+  }
 
-    // 4. 결과 칸: 틀리면 힌트 한 줄, 다 하면 "미션 완료!"와 배운 점 한 줄 + [약속 보러 가기] 버튼
-    var resultBox = document.createElement("div");
-    resultBox.className = "sm-result-box";
+  function renderAppSelectMissionBody(body, val) {
+    var m = val.mission;
+    var ctx = getMissionCtx();
+    var items = m.items || [];
+    var prog = ctx.progressMap[val.id] || { selected: {} };
+    ctx.progressMap[val.id] = prog;
 
+    var totalNeed = items.filter(function (it) { return !!it.isCorrect; }).length;
+    var openedCount = 0;
+    for (var k = 0; k < items.length; k++) {
+      if (items[k].isCorrect && (ctx.solved[val.id] || prog.selected[items[k].id])) {
+        openedCount++;
+      }
+    }
+    var isComplete = openedCount >= totalNeed && totalNeed > 0;
     if (isComplete) {
-      resultBox.classList.add("is-complete");
-      var resTextWrap = document.createElement("div");
-      resTextWrap.className = "sm-result-text-wrap";
-
-      var doneTag = document.createElement("span");
-      doneTag.className = "sm-done-tag";
-      doneTag.textContent = "미션 완료!";
-
-      var learnedEl = document.createElement("p");
-      learnedEl.className = "sm-learned-text";
-      learnedEl.textContent = m.learned || "";
-
-      resTextWrap.appendChild(doneTag);
-      resTextWrap.appendChild(learnedEl);
-
-      var goPromisesBtn = document.createElement("button");
-      goPromisesBtn.type = "button";
-      goPromisesBtn.className = "nb-btn nb-btn-primary sm-go-btn";
-      goPromisesBtn.textContent = "약속 보러 가기";
-      goPromisesBtn.addEventListener("click", function () {
-        state.activeStepKey = "promises";
-        renderValueScreen();
-      });
-
-      resultBox.appendChild(resTextWrap);
-      resultBox.appendChild(goPromisesBtn);
-    } else if (state.missionFeedback) {
-      resultBox.classList.add("is-hint");
-      var hintLine = document.createElement("p");
-      hintLine.className = "sm-hint-text";
-      hintLine.textContent = "💡 " + state.missionFeedback;
-      resultBox.appendChild(hintLine);
-    } else {
-      resultBox.classList.add("is-idle");
-      var idleLine = document.createElement("p");
-      idleLine.className = "sm-idle-text";
-      idleLine.textContent = "지금 " + (progress + 1) + "번에 들어갈 카드를 디벗 화면에서 눌러 보세요!";
-      resultBox.appendChild(idleLine);
+      ctx.solved[val.id] = true;
     }
 
-    layout.appendChild(resultBox);
-    body.appendChild(layout);
+    var pip = document.createElement("span");
+    pip.className = "sm-step-pip " + (isComplete ? "is-done" : "is-next");
+    pip.textContent = isComplete ? openedCount + " / " + totalNeed + " ✓" : openedCount + " / " + totalNeed + " 열림";
+
+    var shell = createSituationShell(
+      val,
+      "📱",
+      [pip],
+      isComplete,
+      "오늘 수업 목표에 맞는 앱 " + (totalNeed - openedCount) + "개를 눌러 켜 보세요!"
+    );
+
+    var seq = Array.isArray(m.displayOrder) && m.displayOrder.length === items.length
+      ? m.displayOrder
+      : items.map(function (_, idx) { return idx; });
+
+    var grid = document.createElement("div");
+    grid.className = "sm-order-grid";
+
+    for (var i = 0; i < seq.length; i++) {
+      (function (itemIdx, slotIndex) {
+        var item = items[itemIdx];
+        if (!item) return;
+        var isOpened = !!item.isCorrect && (ctx.solved[val.id] || !!prog.selected[item.id]);
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sm-order-btn";
+        if (slotIndex === seq.length - 1 && seq.length % 2 === 1) {
+          btn.classList.add("is-wide");
+        }
+        if (isOpened) {
+          btn.classList.add("is-matched");
+          btn.disabled = true;
+        }
+
+        var badge = document.createElement("span");
+        badge.className = "sm-order-badge sm-status-badge";
+        badge.textContent = isOpened ? "열림✓" : "앱";
+
+        var emoji = document.createElement("span");
+        emoji.className = "sm-order-emoji";
+        emoji.setAttribute("aria-hidden", "true");
+        emoji.textContent = item.emoji || "📱";
+
+        var textWrap = document.createElement("span");
+        textWrap.className = "sm-item-text-wrap";
+        var nameEl = document.createElement("span");
+        nameEl.className = "sm-order-text";
+        nameEl.textContent = item.name;
+        var descEl = document.createElement("span");
+        descEl.className = "sm-item-sub";
+        descEl.textContent = item.desc;
+        textWrap.appendChild(nameEl);
+        textWrap.appendChild(descEl);
+
+        btn.appendChild(badge);
+        btn.appendChild(emoji);
+        btn.appendChild(textWrap);
+
+        btn.addEventListener("click", function () {
+          if (isOpened || isComplete) return;
+          if (item.isCorrect) {
+            prog.selected[item.id] = true;
+            state.missionShakeIdx = null;
+            state.missionFeedback = "";
+            var nowOpened = 0;
+            for (var c = 0; c < items.length; c++) {
+              if (items[c].isCorrect && prog.selected[items[c].id]) nowOpened++;
+            }
+            if (nowOpened >= totalNeed) {
+              ctx.solved[val.id] = true;
+            }
+            renderValueScreen();
+          } else {
+            triggerMissionShake(".sm-order-btn", slotIndex, m.hint || "");
+          }
+        });
+
+        grid.appendChild(btn);
+      })(seq[i], i);
+    }
+
+    shell.divotFrame.appendChild(grid);
+    body.appendChild(shell.layout);
+  }
+
+  function renderRewriteMissionBody(body, val) {
+    var m = val.mission;
+    var ctx = getMissionCtx();
+    var items = m.items || [];
+    var isComplete = !!ctx.solved[val.id];
+
+    var kindItem = null;
+    for (var k = 0; k < items.length; k++) {
+      if (items[k].isCorrect) kindItem = items[k];
+    }
+
+    var pip = document.createElement("span");
+    pip.className = "sm-step-pip " + (isComplete ? "is-done" : "is-next");
+    pip.textContent = isComplete ? "고침 완료 ✓" : "말 고쳐 쓰기";
+
+    var shell = createSituationShell(
+      val,
+      "💬",
+      [pip],
+      isComplete,
+      "아래 보기 중 보보와 함께 배우는 따뜻한 말을 눌러 입력 창을 고쳐 써 보세요!"
+    );
+
+    var wrap = document.createElement("div");
+    wrap.className = "sm-rewrite-wrap";
+
+    // 입력 창 미리보기 (보내기 버튼 위 글 입력 창)
+    var inputRow = document.createElement("div");
+    inputRow.className = "sm-input-bar" + (isComplete ? " is-fixed" : "");
+
+    var inputBtn = document.createElement("button");
+    inputBtn.type = "button";
+    inputBtn.className = "sm-input-preview";
+
+    var inputTag = document.createElement("span");
+    inputTag.className = "sm-input-tag";
+    inputTag.textContent = isComplete ? "고친 말 ✓" : "입력 창";
+
+    var inputText = document.createElement("span");
+    inputText.className = "sm-input-text";
+    inputText.textContent = isComplete && kindItem ? kindItem.text : (m.draftText || "");
+
+    inputBtn.appendChild(inputTag);
+    inputBtn.appendChild(inputText);
+
+    var sendTag = document.createElement("span");
+    sendTag.className = "sm-send-pill" + (isComplete ? " is-ready" : "");
+    sendTag.textContent = isComplete ? "보내기 ✓" : "보내기";
+
+    inputBtn.addEventListener("click", function () {
+      if (isComplete) return;
+      state.missionFeedback = "아래 4가지 보기에서 보보에게 할 알맞은 따뜻한 말을 눌러 고쳐 보세요!";
+      renderValueScreen();
+    });
+
+    inputRow.appendChild(inputBtn);
+    inputRow.appendChild(sendTag);
+    wrap.appendChild(inputRow);
+
+    var seq = Array.isArray(m.displayOrder) && m.displayOrder.length === items.length
+      ? m.displayOrder
+      : items.map(function (_, idx) { return idx; });
+
+    var grid = document.createElement("div");
+    grid.className = "sm-order-grid sm-rewrite-grid";
+
+    for (var i = 0; i < seq.length; i++) {
+      (function (itemIdx, slotIndex) {
+        var item = items[itemIdx];
+        if (!item) return;
+        var isPickedRight = isComplete && !!item.isCorrect;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sm-order-btn sm-rewrite-btn";
+        if (isPickedRight) {
+          btn.classList.add("is-matched");
+          btn.disabled = true;
+        } else if (isComplete) {
+          btn.disabled = true;
+        }
+
+        var badge = document.createElement("span");
+        badge.className = "sm-order-badge";
+        badge.textContent = isPickedRight ? "✓" : String(slotIndex + 1);
+
+        var emoji = document.createElement("span");
+        emoji.className = "sm-order-emoji";
+        emoji.setAttribute("aria-hidden", "true");
+        emoji.textContent = item.emoji || "💬";
+
+        var textEl = document.createElement("span");
+        textEl.className = "sm-order-text";
+        textEl.textContent = item.text;
+
+        btn.appendChild(badge);
+        btn.appendChild(emoji);
+        btn.appendChild(textEl);
+
+        btn.addEventListener("click", function () {
+          if (isComplete) return;
+          if (item.isCorrect) {
+            ctx.solved[val.id] = true;
+            state.missionShakeIdx = null;
+            state.missionFeedback = "";
+            renderValueScreen();
+          } else {
+            triggerMissionShake(".sm-order-btn", slotIndex, m.hint || "");
+          }
+        });
+
+        grid.appendChild(btn);
+      })(seq[i], i);
+    }
+
+    wrap.appendChild(grid);
+    shell.divotFrame.appendChild(wrap);
+    body.appendChild(shell.layout);
+  }
+
+  function renderSpotMaskMissionBody(body, val) {
+    var m = val.mission;
+    var ctx = getMissionCtx();
+    var items = m.items || [];
+    var prog = ctx.progressMap[val.id] || { masked: {} };
+    ctx.progressMap[val.id] = prog;
+
+    var totalNeed = items.filter(function (it) { return !!it.isCorrect; }).length;
+    var maskedCount = 0;
+    for (var k = 0; k < items.length; k++) {
+      if (items[k].isCorrect && (ctx.solved[val.id] || prog.masked[items[k].id])) {
+        maskedCount++;
+      }
+    }
+    var isComplete = maskedCount >= totalNeed && totalNeed > 0;
+    if (isComplete) {
+      ctx.solved[val.id] = true;
+    }
+
+    var pip = document.createElement("span");
+    pip.className = "sm-step-pip " + (isComplete ? "is-done" : "is-next");
+    pip.textContent = isComplete ? maskedCount + " / " + totalNeed + " ✓" : maskedCount + " / " + totalNeed + " 가림";
+
+    var shell = createSituationShell(
+      val,
+      "📷",
+      [pip],
+      isComplete,
+      "사진에서 가려야 할 개인정보 " + (totalNeed - maskedCount) + "곳을 더 찾아 눌러 보세요!"
+    );
+
+    var photoFrame = document.createElement("div");
+    photoFrame.className = "sm-photo-frame";
+
+    var seq = Array.isArray(m.displayOrder) && m.displayOrder.length === items.length
+      ? m.displayOrder
+      : items.map(function (_, idx) { return idx; });
+
+    var grid = document.createElement("div");
+    grid.className = "sm-order-grid sm-photo-grid";
+
+    for (var i = 0; i < seq.length; i++) {
+      (function (itemIdx, slotIndex) {
+        var item = items[itemIdx];
+        if (!item) return;
+        var isMasked = !!item.isCorrect && (ctx.solved[val.id] || !!prog.masked[item.id]);
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sm-order-btn";
+        if (slotIndex === seq.length - 1 && seq.length % 2 === 1) {
+          btn.classList.add("is-wide");
+        }
+        if (isMasked) {
+          btn.classList.add("is-matched");
+          btn.disabled = true;
+        }
+
+        var badge = document.createElement("span");
+        badge.className = "sm-order-badge sm-status-badge";
+        badge.textContent = isMasked ? "가림✓" : "확인";
+
+        var emoji = document.createElement("span");
+        emoji.className = "sm-order-emoji";
+        emoji.setAttribute("aria-hidden", "true");
+        emoji.textContent = isMasked ? "🙈" : (item.emoji || "📷");
+
+        var textWrap = document.createElement("span");
+        textWrap.className = "sm-item-text-wrap";
+        var nameEl = document.createElement("span");
+        nameEl.className = "sm-order-text";
+        nameEl.textContent = item.name;
+        var detailEl = document.createElement("span");
+        detailEl.className = "sm-item-sub";
+        detailEl.textContent = isMasked ? "가림 스티커로 안전하게 가렸어요!" : item.detail;
+        textWrap.appendChild(nameEl);
+        textWrap.appendChild(detailEl);
+
+        btn.appendChild(badge);
+        btn.appendChild(emoji);
+        btn.appendChild(textWrap);
+
+        btn.addEventListener("click", function () {
+          if (isMasked || isComplete) return;
+          if (item.isCorrect) {
+            prog.masked[item.id] = true;
+            state.missionShakeIdx = null;
+            state.missionFeedback = "";
+            var nowMasked = 0;
+            for (var c = 0; c < items.length; c++) {
+              if (items[c].isCorrect && prog.masked[items[c].id]) nowMasked++;
+            }
+            if (nowMasked >= totalNeed) {
+              ctx.solved[val.id] = true;
+            }
+            renderValueScreen();
+          } else {
+            triggerMissionShake(".sm-order-btn", slotIndex, m.hint || "");
+          }
+        });
+
+        grid.appendChild(btn);
+      })(seq[i], i);
+    }
+
+    photoFrame.appendChild(grid);
+    shell.divotFrame.appendChild(photoFrame);
+    body.appendChild(shell.layout);
+  }
+
+  function renderDragMatchMissionBody(body, val) {
+    var m = val.mission;
+    var ctx = getMissionCtx();
+    var slots = m.slots || [];
+    var tags = m.tags || [];
+    var prog = ctx.progressMap[val.id] || { matched: {}, pickedTagId: null };
+    ctx.progressMap[val.id] = prog;
+
+    var tagById = {};
+    for (var t = 0; t < tags.length; t++) {
+      tagById[tags[t].id] = tags[t];
+    }
+
+    if (ctx.solved[val.id]) {
+      for (var fs = 0; fs < tags.length; fs++) {
+        if (tags[fs].targetSlot) {
+          prog.matched[tags[fs].targetSlot] = tags[fs].id;
+        }
+      }
+    }
+
+    var matchedCount = 0;
+    for (var s = 0; s < slots.length; s++) {
+      if (prog.matched[slots[s].id]) matchedCount++;
+    }
+    var isComplete = matchedCount >= slots.length && slots.length > 0;
+    if (isComplete) {
+      ctx.solved[val.id] = true;
+      prog.pickedTagId = null;
+    }
+
+    var pip = document.createElement("span");
+    pip.className = "sm-step-pip " + (isComplete ? "is-done" : "is-next");
+    pip.textContent = isComplete ? matchedCount + " / " + slots.length + " ✓" : matchedCount + " / " + slots.length + " 붙임";
+
+    var shell = createSituationShell(
+      val,
+      "📊",
+      [pip],
+      isComplete,
+      "오른쪽 딱지를 왼쪽 칸으로 끌어다 놓거나, 딱지를 누른 뒤 칸을 눌러 붙여 보세요!"
+    );
+
+    var board = document.createElement("div");
+    board.className = "sm-drag-board";
+
+    var slideCol = document.createElement("div");
+    slideCol.className = "sm-slide-col";
+    var slideHead = document.createElement("div");
+    slideHead.className = "sm-col-head";
+    slideHead.textContent = "발표 자료 칸 (4칸)";
+    slideCol.appendChild(slideHead);
+
+    var trayCol = document.createElement("div");
+    trayCol.className = "sm-tray-col";
+    var trayHead = document.createElement("div");
+    trayHead.className = "sm-col-head";
+    trayHead.textContent = "출처 딱지 (끌거나 눌러서 놓기)";
+    trayCol.appendChild(trayHead);
+
+    function attemptPlaceTag(tagId, slotId, slotDomIdx) {
+      var tag = tagById[tagId];
+      if (!tag || isComplete || prog.matched[slotId]) return;
+      prog.pickedTagId = null;
+      if (tag.targetSlot === slotId) {
+        prog.matched[slotId] = tag.id;
+        state.missionShakeIdx = null;
+        state.missionFeedback = "";
+        var nowMatched = 0;
+        for (var checkIdx = 0; checkIdx < slots.length; checkIdx++) {
+          if (prog.matched[slots[checkIdx].id]) nowMatched++;
+        }
+        if (nowMatched >= slots.length) {
+          ctx.solved[val.id] = true;
+        }
+        renderValueScreen();
+      } else {
+        triggerMissionShake(".sm-drop-slot", slotDomIdx, m.hint || "");
+      }
+    }
+
+    // 왼쪽: 발표 자료 슬라이드 4칸
+    for (var si = 0; si < slots.length; si++) {
+      (function (slotObj, slotDomIdx) {
+        var matchedTagId = prog.matched[slotObj.id];
+        var matchedTag = matchedTagId ? tagById[matchedTagId] : null;
+
+        var slotBtn = document.createElement("button");
+        slotBtn.type = "button";
+        slotBtn.className = "sm-drop-slot";
+        slotBtn.setAttribute("data-slot-id", slotObj.id);
+        slotBtn.setAttribute("data-slot-idx", String(slotDomIdx));
+        if (matchedTag) {
+          slotBtn.classList.add("is-matched");
+          slotBtn.disabled = true;
+        } else if (prog.pickedTagId) {
+          slotBtn.classList.add("is-ready");
+        }
+
+        var slotEmoji = document.createElement("span");
+        slotEmoji.className = "sm-slot-emoji";
+        slotEmoji.setAttribute("aria-hidden", "true");
+        slotEmoji.textContent = slotObj.emoji;
+
+        var slotContent = document.createElement("span");
+        slotContent.className = "sm-slot-content";
+
+        var slotLabel = document.createElement("span");
+        slotLabel.className = "sm-slot-label";
+        slotLabel.textContent = slotObj.label;
+
+        var slotZone = document.createElement("span");
+        slotZone.className = "sm-slot-zone";
+        slotZone.textContent = matchedTag
+          ? matchedTag.emoji + " " + matchedTag.label + " ✓"
+          : (prog.pickedTagId ? "여기를 눌러 딱지 붙이기" : "여기에 딱지 놓기");
+
+        slotContent.appendChild(slotLabel);
+        slotContent.appendChild(slotZone);
+        slotBtn.appendChild(slotEmoji);
+        slotBtn.appendChild(slotContent);
+
+        slotBtn.addEventListener("click", function () {
+          if (matchedTag || isComplete) return;
+          if (prog.pickedTagId) {
+            attemptPlaceTag(prog.pickedTagId, slotObj.id, slotDomIdx);
+          } else {
+            state.missionFeedback = "먼저 오른쪽에서 붙일 딱지를 끌어오거나 한 번 눌러 골라 주세요!";
+            renderValueScreen();
+          }
+        });
+
+        slideCol.appendChild(slotBtn);
+      })(slots[si], si);
+    }
+
+    // 오른쪽: 끌어다 놓을 딱지 5개 (손가락/마우스 Pointer Events 드래그 + 터치/클릭 선택 모두 지원)
+    var usedTagIds = {};
+    for (var uk in prog.matched) {
+      if (prog.matched[uk]) usedTagIds[prog.matched[uk]] = true;
+    }
+
+    var tagSeq = Array.isArray(m.displayOrder) && m.displayOrder.length === tags.length
+      ? m.displayOrder
+      : tags.map(function (_, idx) { return idx; });
+
+    for (var ti = 0; ti < tagSeq.length; ti++) {
+      (function (tagIdx) {
+        var tagObj = tags[tagIdx];
+        if (!tagObj) return;
+        var isUsed = !!usedTagIds[tagObj.id];
+        var isPicked = prog.pickedTagId === tagObj.id;
+
+        var tagBtn = document.createElement("button");
+        tagBtn.type = "button";
+        tagBtn.className = "sm-drag-tag";
+        if (isUsed) {
+          tagBtn.classList.add("is-used");
+          tagBtn.disabled = true;
+        }
+        if (isPicked) {
+          tagBtn.classList.add("is-picked");
+        }
+
+        var tEmoji = document.createElement("span");
+        tEmoji.className = "sm-tag-emoji";
+        tEmoji.setAttribute("aria-hidden", "true");
+        tEmoji.textContent = tagObj.emoji;
+
+        var tLabel = document.createElement("span");
+        tLabel.className = "sm-tag-label";
+        tLabel.textContent = isUsed ? tagObj.label + " (완료)" : tagObj.label;
+
+        tagBtn.appendChild(tEmoji);
+        tagBtn.appendChild(tLabel);
+
+        tagBtn.addEventListener("pointerdown", function (ev) {
+          if (isUsed || isComplete || (ev.button && ev.button !== 0)) return;
+          ev.preventDefault();
+
+          var pointerId = ev.pointerId;
+          var startX = ev.clientX;
+          var startY = ev.clientY;
+          var isDragging = false;
+          var ghost = null;
+          var hoveredSlot = null;
+
+          function clearHover() {
+            if (hoveredSlot) {
+              hoveredSlot.classList.remove("is-drop-hover");
+              hoveredSlot = null;
+            }
+          }
+
+          function findDropSlot(cx, cy) {
+            if (ghost) ghost.style.display = "none";
+            var hit = document.elementFromPoint(cx, cy);
+            if (ghost) ghost.style.display = "";
+            if (!hit || !hit.closest) return null;
+            var slotEl = hit.closest(".sm-drop-slot");
+            if (!slotEl || slotEl.disabled) return null;
+            return slotEl;
+          }
+
+          function cleanup() {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            window.removeEventListener("pointercancel", onCancel);
+            tagBtn.classList.remove("is-dragging");
+            clearHover();
+            if (ghost && ghost.parentNode) {
+              ghost.parentNode.removeChild(ghost);
+            }
+            ghost = null;
+            activeDragCleanup = null;
+          }
+
+          if (typeof activeDragCleanup === "function") {
+            activeDragCleanup();
+          }
+          activeDragCleanup = cleanup;
+
+          function onMove(moveEv) {
+            if (moveEv.pointerId !== pointerId) return;
+            var dx = moveEv.clientX - startX;
+            var dy = moveEv.clientY - startY;
+            if (!isDragging && (dx * dx + dy * dy) >= 36) {
+              isDragging = true;
+              tagBtn.classList.add("is-dragging");
+              ghost = document.createElement("div");
+              ghost.className = "sm-drag-ghost";
+              ghost.textContent = tagObj.emoji + " " + tagObj.label;
+              document.body.appendChild(ghost);
+            }
+            if (isDragging && ghost) {
+              ghost.style.left = moveEv.clientX + "px";
+              ghost.style.top = moveEv.clientY + "px";
+              var nextSlot = findDropSlot(moveEv.clientX, moveEv.clientY);
+              if (nextSlot !== hoveredSlot) {
+                clearHover();
+                hoveredSlot = nextSlot;
+                if (hoveredSlot) hoveredSlot.classList.add("is-drop-hover");
+              }
+            }
+          }
+
+          function onUp(upEv) {
+            if (upEv.pointerId !== pointerId) return;
+            var droppedSlot = isDragging ? findDropSlot(upEv.clientX, upEv.clientY) : null;
+            var didDrag = isDragging;
+            cleanup();
+
+            if (!didDrag) {
+              prog.pickedTagId = prog.pickedTagId === tagObj.id ? null : tagObj.id;
+              state.missionFeedback = "";
+              renderValueScreen();
+            } else if (droppedSlot) {
+              var sId = droppedSlot.getAttribute("data-slot-id");
+              var sIdx = parseInt(droppedSlot.getAttribute("data-slot-idx") || "0", 10);
+              attemptPlaceTag(tagObj.id, sId, sIdx);
+            }
+          }
+
+          function onCancel(cancelEv) {
+            if (cancelEv.pointerId !== pointerId) return;
+            cleanup();
+          }
+
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+          window.addEventListener("pointercancel", onCancel);
+        });
+
+        trayCol.appendChild(tagBtn);
+      })(tagSeq[ti]);
+    }
+
+    board.appendChild(slideCol);
+    board.appendChild(trayCol);
+    shell.divotFrame.appendChild(board);
+    body.appendChild(shell.layout);
   }
 
   function renderMissionBody(body, val) {
-    if (val.mission && val.mission.type === "order") {
+    var type = val.mission && val.mission.type;
+    if (type === "order") {
       renderOrderMissionBody(body, val);
+      return;
+    }
+    if (type === "app-select") {
+      renderAppSelectMissionBody(body, val);
+      return;
+    }
+    if (type === "rewrite") {
+      renderRewriteMissionBody(body, val);
+      return;
+    }
+    if (type === "spot-mask") {
+      renderSpotMaskMissionBody(body, val);
+      return;
+    }
+    if (type === "drag-match") {
+      renderDragMatchMissionBody(body, val);
       return;
     }
 
@@ -2182,6 +2899,8 @@
     state.activeValueId = null;
     state.missionSolved = {};
     state.missionOrderProgress = {};
+    state.missionProgressMap = {};
+    state.galleryMission = { solved: {}, orderProgress: {}, progressMap: {} };
     state.missionFeedback = "";
     state.missionSelectedIdx = null;
     if (state.missionShakeTimer !== null) {
@@ -2245,6 +2964,69 @@
     var credit = el("comic-hub-credit");
     if (credit) {
       credit.textContent = DATA.aiComicCreditLabel || "그림·목소리: 생성형 AI로 제작";
+    }
+  }
+
+  // ===== 6-2. 미션 모아보기 (학생 진행·배지에 영향 없음) =====
+  var MISSION_HUB_EMOJIS = {
+    order: "💭",
+    "app-select": "🗺️",
+    rewrite: "🤝",
+    "spot-mask": "🪪",
+    "drag-match": "🏷️"
+  };
+
+  function renderMissionHubScreen() {
+    var grid = el("mission-hub-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    for (var i = 0; i < DATA.values.length; i++) {
+      (function (val) {
+        var m = val.mission || {};
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "comic-hub-card";
+        card.style.setProperty("--card-accent", val.color);
+        card.style.setProperty("--card-accent-text", val.textOnColor || "#111111");
+
+        var head = document.createElement("div");
+        head.className = "comic-hub-card-head";
+        head.textContent = val.order + ". " + val.name;
+
+        var preview = document.createElement("div");
+        preview.className = "mission-hub-preview";
+        var emojiEl = document.createElement("span");
+        emojiEl.className = "mission-hub-emoji";
+        emojiEl.setAttribute("aria-hidden", "true");
+        emojiEl.textContent = MISSION_HUB_EMOJIS[m.type] || "🎯";
+        var titleEl = document.createElement("span");
+        titleEl.className = "mission-hub-mtitle";
+        titleEl.textContent = m.title || (val.name + " 미션");
+        preview.appendChild(emojiEl);
+        preview.appendChild(titleEl);
+
+        var footer = document.createElement("div");
+        footer.className = "comic-hub-card-foot";
+        footer.textContent = "미션 해 보기 ▶";
+
+        card.appendChild(head);
+        card.appendChild(preview);
+        card.appendChild(footer);
+        card.addEventListener("click", function () {
+          delete state.galleryMission.solved[val.id];
+          delete state.galleryMission.orderProgress[val.id];
+          delete state.galleryMission.progressMap[val.id];
+          state.missionFeedback = "";
+          state.missionShakeIdx = null;
+          state.activeValueId = val.id;
+          state.activeStepKey = "mission";
+          state.comicGalleryMode = false;
+          state.missionGalleryMode = true;
+          renderValueScreen();
+          showScreen("value");
+        });
+        grid.appendChild(card);
+      })(DATA.values[i]);
     }
   }
 
@@ -2562,6 +3344,16 @@
       showScreen("start");
     });
 
+    el("btn-open-missions").addEventListener("click", function () {
+      renderMissionHubScreen();
+      showScreen("mission-hub");
+    });
+
+    el("btn-mission-hub-back").addEventListener("click", function () {
+      renderStartScreen();
+      showScreen("start");
+    });
+
     el("btn-open-stickers").addEventListener("click", function () {
       renderStickersScreen();
       showScreen("stickers");
@@ -2594,6 +3386,9 @@
       if (state.comicGalleryMode) {
         renderComicHubScreen();
         showScreen("comic-hub");
+      } else if (state.missionGalleryMode) {
+        renderMissionHubScreen();
+        showScreen("mission-hub");
       } else {
         renderMapScreen();
         showScreen("map");
@@ -2601,6 +3396,11 @@
     });
 
     el("btn-value-prev").addEventListener("click", function () {
+      if (state.missionGalleryMode) {
+        renderMissionHubScreen();
+        showScreen("mission-hub");
+        return;
+      }
       var val = getValueById(state.activeValueId);
       if (!val) return;
       var available = getAvailableSteps(val);
