@@ -15,8 +15,8 @@
 
 window.APP_DATA = {
   schoolName: "중계초등학교",
-  promiseTitle: "우리 반 디벗 활용 서약",
-  startSubtitle: "나쁜 디벗 사용 습관 몬스터를 물리치고 배지 5개를 모아 나만의 서약서를 완성해요!",
+  promiseTitle: "우리 반 디벗 활용 약속",
+  startSubtitle: "나쁜 디벗 사용 습관 몬스터를 물리치고\n배지를 모두 모아 나만의 다짐서를 완성해요!",
   guidelineNotice: "서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인」을 바탕으로 만들었습니다.",
   aiCreditLabel: "생성형 AI로 제작",
   aiBadgeCreditLabel: "배지 그림: 생성형 AI로 제작",
@@ -36,16 +36,16 @@ window.APP_DATA = {
     isAiGenerated: false
   },
 
-  // 최종 서약서 (디벗 활용 서약서) 설정
+  // 최종 다짐서 (디벗 활용 다짐서) 설정
   certificate: {
-    title: "디벗 활용 서약서",
-    pledgeText: "나는 중계초등학교 학생으로서 위 15가지 약속을 스스로 지키겠습니다. 약속을 지키지 않고 제대로 활용하지 못하면 디벗을 사용할 수 없다는 것을 알고 따르겠습니다.",
+    title: "디벗 활용 다짐서",
+    pledgeText: "나는 중계초등학교 학생으로서 위 15가지 약속을 스스로 지키겠습니다. 약속을 지키지 않으면 디벗을 사용하기 어렵다는 것을 알고 바르게 활용하겠습니다.",
     nameLabel: "이름",
     namePlaceholder: "이름 입력",
     signatureLabel: "서명",
     signatureHint: "마우스나 손가락으로 서명",
     downloadButton: "PNG로 내려받기",
-    fileNamePrefix: "중계초등학교_디벗_활용_서약서"
+    fileNamePrefix: "중계초등학교_디벗_활용_다짐서"
   },
 
   // 5대 핵심 가치 (맵 순서대로 배치)
@@ -230,7 +230,7 @@ window.APP_DATA = {
       },
       comic: [
         { image: "assets/comic_inclusion_1.jpg", audio: "assets/voice_inclusion_1.wav", speaker: "모모", line: "내 디벗 과제는 벌써 다 끝났어!", isAiGenerated: true },
-        { image: "assets/comic_inclusion_2.jpg", audio: "assets/voice_inclusion_2.wav", speaker: "모모", line: "보보가 막혔네… 그냥 나 먼저 쉴까?", isAiGenerated: true },
+        { image: "assets/comic_inclusion_2.jpg", audio: "assets/voice_inclusion_2.wav", speaker: "모모", line: "어? 보보가 막혔네… 그냥 나 먼저 쉴까?", isAiGenerated: true },
         { image: "assets/comic_inclusion_3.jpg", audio: "assets/voice_inclusion_3.wav", speaker: "모모", line: "안 돼, 같이 배워야지! 내가 도와줄게.", isAiGenerated: true },
         { image: "assets/comic_inclusion_4.jpg", audio: "assets/voice_inclusion_4.wav", speaker: "보보", line: "고마워 모모야! 같이 하니 쉽고 재밌어!", isAiGenerated: true }
       ],
