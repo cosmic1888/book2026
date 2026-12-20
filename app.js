@@ -43,6 +43,8 @@
     comicProgressTimer: null,
     comicTypeTimer: null,
     comicAudio: null,
+    missionIntroTimers: [],
+    missionIntroActiveKey: "",
     soundEnabled: true,
     fontScale: "normal",
     boardMode: false,
@@ -199,6 +201,15 @@
     stopComicAudio();
   }
 
+  function stopMissionIntroTimers() {
+    if (Array.isArray(state.missionIntroTimers)) {
+      for (var i = 0; i < state.missionIntroTimers.length; i++) {
+        window.clearTimeout(state.missionIntroTimers[i]);
+      }
+    }
+    state.missionIntroTimers = [];
+  }
+
   function updateSoundToggleUI() {
     var btn = el("btn-sound-toggle");
     if (!btn) return;
@@ -300,6 +311,21 @@
           { f: 659.25, t: 0.09, d: 0.1, type: "triangle", v: 0.1 },
           { f: 783.99, t: 0.18, d: 0.12, type: "triangle", v: 0.1 },
           { f: 1046.5, t: 0.28, d: 0.28, type: "triangle", v: 0.11 }
+        ];
+      } else if (kind === "ding1") {
+        notes = [
+          { f: 783.99, t: 0, d: 0.14, type: "sine", v: 0.1 },
+          { f: 1567.98, t: 0, d: 0.09, type: "triangle", v: 0.04 }
+        ];
+      } else if (kind === "ding2") {
+        notes = [
+          { f: 987.77, t: 0, d: 0.15, type: "sine", v: 0.1 },
+          { f: 1975.53, t: 0, d: 0.09, type: "triangle", v: 0.04 }
+        ];
+      } else if (kind === "missionReady") {
+        notes = [
+          { f: 659.25, t: 0, d: 0.09, type: "triangle", v: 0.085 },
+          { f: 1046.5, t: 0.07, d: 0.18, type: "triangle", v: 0.1 }
         ];
       } else if (kind === "cert") {
         notes = [
@@ -1245,6 +1271,8 @@
     }
     if (name !== "value") {
       stopComicTimers();
+      stopMissionIntroTimers();
+      state.missionIntroActiveKey = "";
       if (typeof activeDragCleanup === "function") {
         activeDragCleanup();
         activeDragCleanup = null;
@@ -1612,7 +1640,13 @@
   function renderStartScreen() {
     el("start-guideline-notice").textContent = DATA.guidelineNotice;
     el("start-school-name").textContent = DATA.schoolName;
-    el("start-title").textContent = DATA.promiseTitle;
+    var startTitleEl = el("start-title");
+    startTitleEl.innerHTML = "";
+    startTitleEl.setAttribute("data-text", DATA.promiseTitle);
+    var startTitleGrad = document.createElement("span");
+    startTitleGrad.className = "start-title-grad";
+    startTitleGrad.textContent = DATA.promiseTitle;
+    startTitleEl.appendChild(startTitleGrad);
     el("start-subtitle").textContent = DATA.startSubtitle;
 
     if (DATA.backgroundImage && DATA.backgroundImage.image) {
@@ -1956,6 +1990,10 @@
     nextBtn.classList.remove("is-bounce-hint");
 
     stopComicTimers();
+    if (state.activeStepKey !== "mission") {
+      stopMissionIntroTimers();
+      state.missionIntroActiveKey = "";
+    }
     if (typeof activeDragCleanup === "function") {
       activeDragCleanup();
       activeDragCleanup = null;
@@ -2585,6 +2623,38 @@
     }
 
     layout.appendChild(resultBox);
+
+    var introKey = val.id + "|" + (state.missionGalleryMode ? "g" : "m");
+    var shouldPlayIntro = !isComplete && !prefersReducedMotion() && state.missionIntroActiveKey !== introKey;
+    if (shouldPlayIntro) {
+      stopMissionIntroTimers();
+      state.missionIntroActiveKey = introKey;
+      layout.classList.add("is-intro-pending");
+      sitEl.classList.add("sm-intro-item");
+      instEl.classList.add("sm-intro-item");
+      divotFrame.classList.add("sm-intro-item", "sm-intro-board");
+      resultBox.classList.add("sm-intro-item");
+
+      state.missionIntroTimers.push(window.setTimeout(function () {
+        if (state.currentScreen !== "value" || state.activeStepKey !== "mission" || state.missionIntroActiveKey !== introKey) return;
+        sitEl.classList.add("is-intro-visible");
+        playSfx("ding1");
+      }, 150));
+
+      state.missionIntroTimers.push(window.setTimeout(function () {
+        if (state.currentScreen !== "value" || state.activeStepKey !== "mission" || state.missionIntroActiveKey !== introKey) return;
+        instEl.classList.add("is-intro-visible");
+        playSfx("ding2");
+      }, 1250));
+
+      state.missionIntroTimers.push(window.setTimeout(function () {
+        if (state.currentScreen !== "value" || state.activeStepKey !== "mission" || state.missionIntroActiveKey !== introKey) return;
+        divotFrame.classList.add("is-intro-visible");
+        resultBox.classList.add("is-intro-visible");
+        layout.classList.remove("is-intro-pending");
+        playSfx("missionReady");
+      }, 2350));
+    }
 
     return {
       layout: layout,
@@ -4273,6 +4343,8 @@
       window.clearTimeout(state.missionShakeTimer);
       state.missionShakeTimer = null;
     }
+    stopMissionIntroTimers();
+    state.missionIntroActiveKey = "";
     state.missionShakeIdx = null;
     state.playerPos = { x: DATA.values[0].mapPos.x + 8, y: DATA.values[0].mapPos.y + 4 };
     el("cert-name-input").value = "";
@@ -4351,7 +4423,13 @@
         for (var k = 0; k < promises.length; k++) {
           var li = document.createElement("li");
           li.className = "cert-value-item";
-          li.textContent = (k + 1) + ". " + promises[k];
+          var numSpan = document.createElement("span");
+          numSpan.className = "cert-item-num";
+          numSpan.textContent = (k + 1) + ".";
+          var txtSpan = document.createElement("span");
+          txtSpan.textContent = splitPromiseSource(promises[k]).text;
+          li.appendChild(numSpan);
+          li.appendChild(txtSpan);
           list.appendChild(li);
         }
         col.appendChild(list);
@@ -4451,7 +4529,7 @@
     order: "💭",
     "app-select": "🗺️",
     rewrite: "🤝",
-    "spot-mask": "🪪",
+    "spot-mask": "🔐",
     "drag-match": "🏷️"
   };
 
